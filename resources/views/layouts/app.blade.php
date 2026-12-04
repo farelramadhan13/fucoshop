@@ -6,17 +6,18 @@
     <style>
         [x-cloak] { display: none !important; }
     </style>
+    <link rel="shortcut icon" href="{{ asset('assets/img/fucoshop.png') }}" type="image/x-icon">
     <script src="//unpkg.com/alpinejs" defer></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <title>{{ $title ? $title .' - '. config('app.name') : config('app.name')}}</title>
 </head>
 <body class="bg-gray-900 text-gray-50" x-data="{ modal: false, modalHeader : 'Header', modalBody: 'Body', modalAction: '' }">
     
-    @if(!request()->routeIs('login'))
+    @if(!request()->routeIs('loginView'))
         @include('layouts.navbar')
     @endif
 
-    @if(str_contains(request()->uri()->path(), 'admin') && !request()->routeIs('login'))
+    @if(str_contains(request()->uri()->path(), 'admin') && !request()->routeIs('loginView'))
         <div class="bg-slate-800 border-t border-gray-500 px-12 py-2 flex justify-between items-center">
             <h3 class="text-xl font-semibold"><span class="text-blue-400">Admin</span> {{ auth()->user()->name ?? ''}}</h3>
 

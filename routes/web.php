@@ -26,6 +26,6 @@ Route::middleware('auth')->prefix('admin/')->group(function () {
 
 Route::middleware('guest')->prefix('admin/')->group(function() {
 
-    Route::get('login', [Controllers\AuthController::class, 'loginView'])->name('login');
+    Route::get('login', [Controllers\AuthController::class, 'loginView'])->name('loginView');
     Route::post('login', [Controllers\AuthController::class, 'login'])->name('login');
 });

@@ -37,28 +37,39 @@ class OrderController extends Controller
             'game_id' => ['required', 'integer'],
             'package_id' => ['required', 'integer'],
             'id_game' => ['required', 'integer'],
-            'server_game' => ['required', 'integer']
+            'server_game' => ['required', 'integer'],
         ], [
             'package_id.*' => 'Silahkan Pilih Nominal Top Up Terlebih Dahulu'
         ]);
+
+        $createdOrder = Order::where($validated)->latest()->first();    
+
+        if ($createdOrder) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Order has been already created',
+                'order'   => $createdOrder,
+                'payment_url' => $createdOrder->url,
+            ]);
+        }
 
         $package = Package::find($validated['package_id']);
 
         //JDJ5JDEzJHlKemZZbWs4YmFzQVRwZnguSmtRZi5FQUV2WTlwV1dtNi9lazRtaEhuZXlwclliYjdrdFZp
 
-        $apiKey = base64_encode(config('app.flip.api_key').':');
+        $apiKey = base64_encode(config('app.flip.api_key') . ':');
         $response = Http::withHeaders([
             'Content-Type' => 'application/x-www-form-urlencoded',
             'Authorization' => 'Basic ' . $apiKey,
         ])
-        ->acceptJson()
-        ->asForm()
-        ->post('https://bigflip.id/big_sandbox_api/v2/pwf/bill', [
-            'title' => 'Top Up '. $package->name,
-            'type' => 'SINGLE',
-            'amount' => $package->price,
-            'step' => 1,
-        ]);
+            ->acceptJson()
+            ->asForm()
+            ->post('https://bigflip.id/big_sandbox_api/v2/pwf/bill', [
+                'title' => 'Top Up ' . $package->name,
+                'type' => 'SINGLE',
+                'amount' => $package->price,
+                'step' => 1,
+            ]);
 
         $response = (object) $response->json();
 
@@ -69,13 +80,21 @@ class OrderController extends Controller
             'url' => $response->link_url,
             'amount' => $package->amount,
             'total_price' => $response->amount,
-            'status' => 'pending'
+            'status' => 'pending',
         ];
 
         Order::create($order);
 
         return redirect()->away('https://'.$response->link_url)->send();
-        exit();
+        // exit();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Order created successfully',
+            'order'   => $order,
+            'payment_url' => $response->link_url,
+        ]);
+
         // dd($response);
     }
 
@@ -87,13 +106,13 @@ class OrderController extends Controller
         //https://bigflip.id/big_sandbox_api/v2/pwf/:bill_id/bill
         ///https://bigflip.id/big_sandbox_api/v2/pwf/:bill_id/bill?start_date&end_date&pagination&page&sort_by&sort_type
 
-        $apiKey = base64_encode(config('app.flip.api_key').':');
+        $apiKey = base64_encode(config('app.flip.api_key') . ':');
         $response = Http::withHeaders([
             'Content-Type' => 'application/x-www-form-urlencoded',
             'Authorization' => 'Basic ' . $apiKey,
         ])
-        ->acceptJson()
-        ->get('https://bigflip.id/big_sandbox_api/v2/pwf/' . $data->bill_link_id . '/payment');
+            ->acceptJson()
+            ->get('https://bigflip.id/big_sandbox_api/v2/pwf/' . $data->bill_link_id . '/payment');
 
         $data = json_decode($response);
 
@@ -101,15 +120,18 @@ class OrderController extends Controller
 
         $order = Order::where('external_id', $data->link_id)->first();
 
-        if($order && $order->status == 'pending') {
-            $order->update(['status' => strtolower($data->data[0]->status)]);
+        if ($order && $order->status == 'pending') {
+            $order->update([
+                'status' => strtolower($data->data[0]->status),
+                'payment_method' => $data->data[0]->sender_bank
+            ]);
         }
 
         return response()->json('success');
-
     }
 
-    public function history(Request $request) {
+    public function history(Request $request)
+    {
 
         $validator = Validator::make($request->all(), [
             'game_id' => ['required', 'integer'],
@@ -117,7 +139,7 @@ class OrderController extends Controller
             'server_game' => ['required']
         ]);
 
-        if($validator->fails()) {
+        if ($validator->fails()) {
             return view('orders.history', [
                 'games' => Game::all(),
                 'orders' => []
@@ -125,10 +147,10 @@ class OrderController extends Controller
         }
 
         $orders = Order::where('game_id', $request->game_id)
-                        ->where('id_game', $request->id_game)
-                        ->where('server_game', $request->server_game)
-                        ->latest()
-                        ->get();
+            ->where('id_game', $request->id_game)
+            ->where('server_game', $request->server_game)
+            ->latest()
+            ->get();
 
         return view('orders.history', [
             'games' => Game::all(),

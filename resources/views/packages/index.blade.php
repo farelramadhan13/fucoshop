@@ -16,9 +16,9 @@
             @foreach( $games as $game )
                 <li>
                     <a href="{{ route('packages.show', $game->id) }}" class="group">
-                        <div class="bg-slate-800 rounded-lg overflow-hidden p-4 border border-gray-600">
+                        <div class="bg-slate-800 rounded-lg overflow-hidden p-4 border border-gray-600 h-full flex flex-col items-center justify-between">
                             <img src="{{ asset('storage/game/'. $game->icon) }}" class="rounded-lg" alt="">
-                            <div class="flex flex-col my-3">
+                            <div class="my-3 flex-1">
                                 <span class="text-xs font-medium text-gray-300">{{ $game->developer }}</span>
                                 <h3 class="font-semibold">{{ $game->name }}</h3>
                             </div>

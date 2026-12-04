@@ -1,5 +1,6 @@
 <div class="bg-gray-800 p-3 px-8 flex justify-between items-center">
     <div class="flex items-center gap-2">
+        <img src="{{ asset('assets/img/fucoshop.png') }}" alt="fucoshopp-logo" class="w-8">
         <a href="{{ route('home.index') }}"><span class="text-2xl font-semibold">Fuco<span class="text-blue-400">Shop</span></span></a> 
         <span class="text-gray-400"> | </span>
         Website Top Up Terbaik
